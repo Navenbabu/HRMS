@@ -16,6 +16,7 @@ import {
   Settings,
   ChevronRight,
 } from 'lucide-react';
+import { useState } from 'react';
 
 interface NavItem {
   label: string;
@@ -91,6 +92,16 @@ const navigationItems: NavItem[] = [
     path: ROUTES.DOCUMENTS,
   },
   {
+    label: 'Claims',
+    icon: <DollarSign className="w-5 h-5" />,
+    children: [
+      { label: 'My Claims', path: ROUTES.CLAIMS_MY },
+      { label: 'Submit Claim', path: ROUTES.CLAIMS_NEW },
+      { label: 'Approvals', path: ROUTES.CLAIMS_APPROVALS, roles: ['manager', 'hr_admin', 'admin'] },
+      { label: 'Admin Panel', path: ROUTES.CLAIMS_ADMIN, roles: ['hr_admin', 'admin'] },
+    ],
+  },
+  {
     label: 'Grievances',
     icon: <MessageSquare className="w-5 h-5" />,
     children: [
@@ -119,6 +130,7 @@ const navigationItems: NavItem[] = [
 export default function Sidebar() {
   const location = useLocation();
   const { hasRole, hasPermission } = useAuth();
+  const [openKey, setOpenKey] = useState<string | null>(null);
 
   const shouldShowItem = (item: NavItem): boolean => {
     if (item.roles && !hasRole(item.roles)) return false;
@@ -131,21 +143,28 @@ export default function Sidebar() {
 
     const isActive = item.path === location.pathname;
     const hasChildren = item.children && item.children.length > 0;
+    const isOpen = openKey === item.label;
 
     if (hasChildren) {
       return (
         <div key={item.label} className="mb-1">
-          <div className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium",
-            "text-gray-700 hover:bg-gray-100"
-          )}>
+          <button
+            onClick={() => setOpenKey((prev) => prev === item.label ? null : item.label)}
+            className={cn(
+              "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium",
+              "text-gray-700 hover:bg-gray-100",
+              isOpen && "bg-gray-100"
+            )}
+          >
             {item.icon}
-            <span className="flex-1">{item.label}</span>
-            <ChevronRight className="w-4 h-4" />
-          </div>
-          <div className="ml-4 mt-1 space-y-1">
-            {item.children?.map(child => renderNavItem(child, depth + 1))}
-          </div>
+            <span className="flex-1 text-left">{item.label}</span>
+            <ChevronRight className={cn("w-4 h-4 transition-transform", isOpen && "rotate-90")} />
+          </button>
+          {isOpen && (
+            <div className="ml-4 mt-1 space-y-1">
+              {item.children?.map(child => renderNavItem(child, depth + 1))}
+            </div>
+          )}
         </div>
       );
     }

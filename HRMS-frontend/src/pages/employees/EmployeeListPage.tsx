@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Search, Eye, Loader2 } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface Employee {
   _id: string;
@@ -16,6 +17,7 @@ interface Employee {
   lastName: string;
   email: string;
   phone: string;
+  user?: { role?: string };
   department: {
     _id: string;
     name: string;
@@ -38,16 +40,18 @@ export default function EmployeeListPage() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'all' | 'employee' | 'manager' | 'hr_admin' | 'admin'>('all');
 
   useEffect(() => {
     fetchEmployees();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roleFilter]);
 
   const fetchEmployees = async () => {
     try {
       setLoading(true);
       setError('');
-      const response = await employeeService.getEmployees();
+      const response = await employeeService.getEmployees(roleFilter === 'all' ? undefined : { role: roleFilter });
       console.log('Employees response:', response);
 
       // Extract employees array from response
@@ -62,10 +66,10 @@ export default function EmployeeListPage() {
   };
 
   const filteredEmployees = employees.filter(emp =>
-    emp.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    emp.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    emp.employeeId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    emp.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    (emp.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      emp.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      emp.employeeId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      emp.email?.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const getStatusColor = (status: string) => {
@@ -112,6 +116,18 @@ export default function EmployeeListPage() {
                 className="pl-10"
               />
             </div>
+            <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v as any)} >
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Filter by role" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Employees</SelectItem>
+                <SelectItem value="employee">Employees</SelectItem>
+                <SelectItem value="manager">Managers</SelectItem>
+                <SelectItem value="hr_admin">HR</SelectItem>
+                <SelectItem value="admin">Admins</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </CardHeader>
         <CardContent>

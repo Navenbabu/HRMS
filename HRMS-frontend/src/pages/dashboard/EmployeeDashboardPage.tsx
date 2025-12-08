@@ -6,9 +6,9 @@ import { StatCard } from '@/components/dashboard/StatCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ROUTES } from '@/constants/routes';
-import dashboardService from '@/services/dashboard.service';
 import attendanceService from '@/services/attendance.service';
 import { leaveService } from '@/services/leave.service';
+import { claimService } from '@/services/claim.service';
 
 export default function EmployeeDashboardPage() {
     const { user } = useAuth();
@@ -23,6 +23,19 @@ export default function EmployeeDashboardPage() {
                 const attendanceData = await attendanceService.getAttendanceSummary();
                 // Fetch REAL leave data
                 const leaveData = await leaveService.getLeaveStats();
+                // Fetch claims and derive stats
+                const claimsResp = await claimService.getClaims();
+                const claimCounts = (claimsResp.data || []).reduce((acc: any, claim: any) => {
+                    acc[claim.status] = (acc[claim.status] || 0) + 1;
+                    return acc;
+                }, {});
+
+                const claimsStats = {
+                    pending: claimCounts.submitted || 0,
+                    approved: claimCounts.approved || 0,
+                    rejected: claimCounts.rejected || 0,
+                    total: Object.values(claimCounts).reduce((sum: number, c: number) => sum + c, 0)
+                };
 
                 // Create dashboard stats with real data
                 const dashboardStats = {
@@ -35,7 +48,7 @@ export default function EmployeeDashboardPage() {
                     },
                     // Use real leave stats
                     leave: leaveData.data.leave,
-                    claims: { pending: 2, approved: 5, rejected: 0, total: 7 }, // TODO: Sprint 7
+                    claims: claimsStats,
                     upcomingHolidays: [
                         { date: '2024-12-25', name: 'Christmas', daysAway: 20 },
                         { date: '2025-01-01', name: 'New Year', daysAway: 27 }
@@ -80,6 +93,7 @@ export default function EmployeeDashboardPage() {
                     icon={Calendar}
                     subtitle={`${stats?.attendance?.present || 0} present, ${stats?.attendance?.absent || 0} absent`}
                     color="blue"
+                    onClick={() => navigate(ROUTES.MY_ATTENDANCE)}
                 />
                 <StatCard
                     title="Leave Balance"
@@ -87,6 +101,7 @@ export default function EmployeeDashboardPage() {
                     icon={FileText}
                     subtitle={`${stats?.leave?.used || 0} used of ${stats?.leave?.total || 0}`}
                     color="green"
+                    onClick={() => navigate(ROUTES.MY_LEAVE)}
                 />
                 <StatCard
                     title="Pending Claims"
@@ -94,6 +109,7 @@ export default function EmployeeDashboardPage() {
                     icon={DollarSign}
                     subtitle={`${stats?.claims?.approved || 0} approved this month`}
                     color="orange"
+                    onClick={() => navigate(ROUTES.CLAIMS_MY)}
                 />
                 <StatCard
                     title="Upcoming Holidays"
@@ -101,6 +117,7 @@ export default function EmployeeDashboardPage() {
                     icon={TrendingUp}
                     subtitle={stats?.upcomingHolidays?.[0]?.name || 'No upcoming holidays'}
                     color="purple"
+                    onClick={() => navigate(ROUTES.LEAVE_HOLIDAYS)}
                 />
             </div>
 
@@ -122,7 +139,7 @@ export default function EmployeeDashboardPage() {
                         <DollarSign className="w-4 h-4 mr-2" />
                         View Payslips
                     </Button>
-                    <Button onClick={() => navigate('/claims/submit')} variant="outline" className="w-full">
+                    <Button onClick={() => navigate(ROUTES.CLAIMS_NEW)} variant="outline" className="w-full">
                         <FileText className="w-4 h-4 mr-2" />
                         Submit Claim
                     </Button>

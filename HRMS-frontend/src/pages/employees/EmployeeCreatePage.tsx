@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,8 @@ import { ROUTES } from '@/constants/routes';
 
 export default function EmployeeCreatePage() {
     const navigate = useNavigate();
+    const { id: employeeId } = useParams();
+    const isEdit = Boolean(employeeId);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
@@ -80,6 +82,37 @@ export default function EmployeeCreatePage() {
                 if (!deptResponse.data?.length || !desigResponse.data?.length) {
                     setError('Warning: Master data missing. Please contact admin to seed Departments and Designations.');
                 }
+                // If editing, fetch employee data
+                if (isEdit) {
+                    const empRes = await employeeService.getEmployeeById(employeeId!);
+                    const emp = empRes.data;
+                    setFormData(prev => ({
+                        ...prev,
+                        firstName: emp.firstName || '',
+                        middleName: emp.middleName || '',
+                        lastName: emp.lastName || '',
+                        dateOfBirth: emp.dateOfBirth ? emp.dateOfBirth.split('T')[0] : '',
+                        gender: (emp.gender === 'male' || emp.gender === 'female' || emp.gender === 'other') ? emp.gender[0].toUpperCase() + emp.gender.slice(1) : (emp.gender || 'Male'),
+                        maritalStatus: emp.maritalStatus || 'Single',
+                        bloodGroup: emp.bloodGroup,
+                        contactNumber: emp.phone || emp.contactNumber || '',
+                        email: emp.email || '',
+                        personalEmail: emp.personalEmail || '',
+                        permanentAddress: emp.address?.street || emp.permanentAddress || '',
+                        department: emp.department?._id || emp.department || '',
+                        designation: emp.designation?._id || emp.designation || '',
+                        grade: emp.grade?._id || emp.grade || '',
+                        group: emp.group || 'A',
+                        category: emp.category || 'Administrative',
+                        postingLocation: emp.postingLocation || '',
+                        dateOfJoining: emp.joiningDate ? emp.joiningDate.split('T')[0] : '',
+                        employmentType: emp.employmentType ? emp.employmentType.charAt(0).toUpperCase() + emp.employmentType.slice(1) : 'Permanent',
+                        panNumber: emp.panNumber || '',
+                        aadhaarNumber: emp.aadhaarNumber || '',
+                        pensionNumber: emp.pensionNumber || '',
+                        gpfNumber: emp.gpfNumber || '',
+                    }));
+                }
             } catch (err: any) {
                 console.error('Error fetching data:', err);
                 setError('Failed to load form data.');
@@ -138,16 +171,20 @@ export default function EmployeeCreatePage() {
         setLoading(true);
 
         try {
-            await employeeService.createEmployee(formData);
-            setSuccess(true);
-
-            // Redirect to employee list after 2 seconds
-            setTimeout(() => {
+            if (isEdit) {
+                await employeeService.updateEmployee(employeeId!, formData);
+                setSuccess(true);
                 navigate(ROUTES.EMPLOYEES);
-            }, 2000);
+            } else {
+                await employeeService.createEmployee(formData);
+                setSuccess(true);
+                setTimeout(() => {
+                    navigate(ROUTES.EMPLOYEES);
+                }, 1500);
+            }
         } catch (err: any) {
-            console.error('Error creating employee:', err);
-            setError(err.response?.data?.error || 'Failed to create employee. Please try again.');
+            console.error('Error saving employee:', err);
+            setError(err.response?.data?.error || 'Failed to save employee. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -170,8 +207,8 @@ export default function EmployeeCreatePage() {
                     </Button>
                 </Link>
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Add New Employee</h1>
-                    <p className="text-gray-500 mt-1">Fill in the employee details</p>
+                    <h1 className="text-3xl font-bold text-gray-900">{isEdit ? 'Edit Employee' : 'Add New Employee'}</h1>
+                    <p className="text-gray-500 mt-1">{isEdit ? 'Update employee details' : 'Fill in the employee details'}</p>
                 </div>
             </div>
 

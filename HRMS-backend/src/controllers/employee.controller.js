@@ -3,7 +3,7 @@
 // Get all employees
 export const getEmployees = async (req, res, next) => {
   try {
-    const { page = 1, limit = 10, search, department, status } = req.query;
+    const { page = 1, limit = 10, search, department, status, role } = req.query;
 
     const query = { isDeleted: false };
 
@@ -19,14 +19,19 @@ export const getEmployees = async (req, res, next) => {
     if (department) query.department = department;
     if (status) query.status = status;
 
-    const employees = await Employee.find(query)
+    let employees = await Employee.find(query)
       .populate('department', 'name code')
       .populate('designation', 'title level')
       .populate('grade', 'name level')
       .populate('reportingTo', 'firstName lastName employeeId')
+      .populate('user', 'role')
       .limit(limit * 1)
       .skip((page - 1) * limit)
       .sort({ createdAt: -1 });
+
+    if (role) {
+      employees = employees.filter((emp) => emp.user && emp.user.role === role);
+    }
 
     const count = await Employee.countDocuments(query);
 
@@ -35,7 +40,7 @@ export const getEmployees = async (req, res, next) => {
       data: {
         employees,
         pagination: {
-          total: count,
+          total: role ? employees.length : count,
           page: parseInt(page),
           pages: Math.ceil(count / limit),
           limit: parseInt(limit)
@@ -132,9 +137,14 @@ export const createEmployee = async (req, res, next) => {
 // Update employee
 export const updateEmployee = async (req, res, next) => {
   try {
+    // Normalize payload similar to createEmployee transform
+    const payload = { ...req.body };
+    if (payload.gender) payload.gender = payload.gender.toString().toLowerCase();
+    if (payload.employmentType) payload.employmentType = payload.employmentType.toString().toLowerCase();
+
     const employee = await Employee.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      { $set: payload },
       { new: true, runValidators: true }
     );
 
@@ -151,6 +161,14 @@ export const updateEmployee = async (req, res, next) => {
       message: 'Employee updated successfully'
     });
   } catch (error) {
+    if (error.name === 'ValidationError') {
+      // Surface which field failed validation
+      const messages = Object.values(error.errors || {}).map((e) => e.message);
+      return res.status(400).json({
+        success: false,
+        error: messages.join('; ')
+      });
+    }
     next(error);
   }
 };

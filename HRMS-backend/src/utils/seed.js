@@ -6,6 +6,7 @@ import Department from '../models/Department.js';
 import Designation from '../models/Designation.js';
 import Grade from '../models/Grade.js';
 import Employee from '../models/Employee.js';
+import ClaimCategory from '../models/ClaimCategory.js';
 
 dotenv.config();
 
@@ -20,6 +21,7 @@ const seedDatabase = async () => {
     await Designation.deleteMany({});
     await Grade.deleteMany({});
     await Employee.deleteMany({});
+    await ClaimCategory.deleteMany({});
     console.log('Cleared existing data');
 
     // Create Admin User
@@ -146,6 +148,19 @@ const seedDatabase = async () => {
 
     const createdDesignations = await Designation.insertMany(designationsList);
     console.log(`Created ${createdDesignations.length} designations`);
+
+    // --- 4. Claim Categories ---
+    const claimCategories = [
+      { name: 'Travel', code: 'TRAVEL', description: 'Travel, transport, lodging', maxAmount: 50000 },
+      { name: 'Food', code: 'FOOD', description: 'Meals during travel/official duties', maxAmount: 5000 },
+      { name: 'Medical', code: 'MEDICAL', description: 'Medical reimbursements', maxAmount: 20000 },
+      { name: 'Accommodation', code: 'ACCOM', description: 'Stay during official travel', maxAmount: 40000 },
+      { name: 'Office Purchases', code: 'OFFICE_PURCHASES', description: 'Office supplies and purchases', maxAmount: 15000 },
+      { name: 'Training & Events', code: 'TRAINING_EVENTS', description: 'Workshops, training, and events', maxAmount: 30000 },
+      { name: 'Other', code: 'OTHER', description: 'Miscellaneous expenses', maxAmount: 10000 }
+    ];
+    await ClaimCategory.insertMany(claimCategories);
+    console.log(`Seeded ${claimCategories.length} claim categories`);
 
     console.log('Database seeded successfully');
     process.exit(0);

@@ -11,6 +11,7 @@ interface StatCardProps {
         isPositive: boolean;
     };
     color?: 'blue' | 'green' | 'orange' | 'red' | 'purple';
+    onClick?: () => void;
 }
 
 const colorClasses = {
@@ -21,9 +22,12 @@ const colorClasses = {
     purple: 'bg-purple-500',
 };
 
-export function StatCard({ title, value, icon: Icon, subtitle, trend, color = 'blue' }: StatCardProps) {
+export function StatCard({ title, value, icon: Icon, subtitle, trend, color = 'blue', onClick }: StatCardProps) {
     return (
-        <Card>
+        <Card
+            onClick={onClick}
+            className={onClick ? 'cursor-pointer hover:shadow-md transition-shadow' : undefined}
+        >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">{title}</CardTitle>
                 <div className={`p-2 rounded-lg ${colorClasses[color]}`}>

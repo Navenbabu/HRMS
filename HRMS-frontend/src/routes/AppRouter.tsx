@@ -54,6 +54,12 @@ import MyGrievancesPage from '@/pages/grievances/MyGrievancesPage';
 import GrievanceFormPage from '@/pages/grievances/GrievanceFormPage';
 import GrievanceAdminPage from '@/pages/grievances/GrievanceAdminPage';
 
+// Claims
+import MyClaimsPage from '@/pages/claims/MyClaimsPage';
+import ClaimFormPage from '@/pages/claims/ClaimFormPage';
+import ClaimApprovalPage from '@/pages/claims/ClaimApprovalPage';
+import ClaimAdminPage from '@/pages/claims/ClaimAdminPage';
+
 // Reports
 import ReportsPage from '@/pages/reports/ReportsPage';
 
@@ -114,6 +120,13 @@ export function AppRouter() {
 
         {/* Documents */}
         <Route path={ROUTES.DOCUMENTS} element={<ProtectedRoute><DocumentListPage /></ProtectedRoute>} />
+
+        {/* Claims */}
+        <Route path={ROUTES.CLAIMS_MY} element={<ProtectedRoute><MyClaimsPage /></ProtectedRoute>} />
+        <Route path={ROUTES.CLAIMS_NEW} element={<ProtectedRoute><ClaimFormPage /></ProtectedRoute>} />
+        <Route path={ROUTES.CLAIMS_DETAIL} element={<ProtectedRoute><ClaimFormPage /></ProtectedRoute>} />
+        <Route path={ROUTES.CLAIMS_APPROVALS} element={<ProtectedRoute requiredRole={['manager', 'hr_admin', 'admin']}><ClaimApprovalPage /></ProtectedRoute>} />
+        <Route path={ROUTES.CLAIMS_ADMIN} element={<ProtectedRoute requiredRole={['hr_admin', 'admin']}><ClaimAdminPage /></ProtectedRoute>} />
 
         {/* Grievances */}
         <Route path={ROUTES.MY_GRIEVANCES} element={<ProtectedRoute><MyGrievancesPage /></ProtectedRoute>} />

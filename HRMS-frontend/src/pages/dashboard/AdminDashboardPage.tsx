@@ -3,9 +3,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import dashboardService from '@/services/dashboard.service';
 import attendanceService from '@/services/attendance.service';
 import { leaveService } from '@/services/leave.service';
+import { claimService } from '@/services/claim.service';
 import { Users, Calendar, FileText, DollarSign, AlertCircle, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
@@ -24,12 +24,17 @@ export default function AdminDashboardPage() {
                 // Fetch REAL leave stats (pending counts etc)
                 const leaveData = await leaveService.getLeaveStats();
 
+                // Fetch claims to derive pending stats
+                const claimsResp = await claimService.getClaims({ status: 'submitted' });
+                const pendingClaims = (claimsResp.data || []).length;
+
                 // Merge data
                 setStats({
                     ...attendanceData,
                     pending: {
                         ...attendanceData.pending,
-                        leaves: leaveData.data.pending.leaves
+                        leaves: leaveData.data.pending.leaves,
+                        claims: pendingClaims
                     }
                 });
             } catch (error) {
@@ -67,6 +72,7 @@ export default function AdminDashboardPage() {
                     subtitle={`${stats?.employees?.active || 0} active employees`}
                     color="blue"
                     trend={{ value: 5, isPositive: true }}
+                    onClick={() => navigate(ROUTES.EMPLOYEES)}
                 />
                 <StatCard
                     title="Today's Attendance"
@@ -74,6 +80,7 @@ export default function AdminDashboardPage() {
                     icon={Calendar}
                     subtitle={`${stats?.attendance?.percentage || 0}% present`}
                     color="green"
+                    onClick={() => navigate(ROUTES.TEAM_ATTENDANCE)}
                 />
                 <StatCard
                     title="Pending Leave Requests"
@@ -81,6 +88,7 @@ export default function AdminDashboardPage() {
                     icon={FileText}
                     subtitle="Require your approval"
                     color="orange"
+                    onClick={() => navigate(ROUTES.LEAVE_APPROVAL)}
                 />
                 <StatCard
                     title="Pending Claims"
@@ -88,6 +96,7 @@ export default function AdminDashboardPage() {
                     icon={DollarSign}
                     subtitle="Awaiting review"
                     color="purple"
+                    onClick={() => navigate(ROUTES.CLAIMS_APPROVALS)}
                 />
             </div>
 
@@ -111,7 +120,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 cursor-pointer"
-                        onClick={() => navigate('/claims/admin')}>
+                        onClick={() => navigate(ROUTES.CLAIMS_ADMIN)}>
                         <div className="flex items-center space-x-3">
                             <DollarSign className="w-5 h-5 text-green-600" />
                             <div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,17 +7,40 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Loader2, Camera, Save, User } from 'lucide-react';
-import { employeeService } from '@/services/employee.service';
+import { employeeService, type EmployeeData } from '@/services/employee.service';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function MyProfilePage() {
   const { user } = useAuth();
+  const photoInputId = useId();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [profile, setProfile] = useState<any>(null);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    phone: string;
+    personalEmail: string;
+    address: {
+      street: string;
+      city: string;
+      state: string;
+      pincode: string;
+    };
+    emergencyContact: {
+      name: string;
+      relationship: string;
+      phone: string;
+    };
+    bankDetails: {
+      accountNumber: string;
+      ifscCode: string;
+      bankName: string;
+      branchName: string;
+    };
+    maritalStatus: EmployeeData['maritalStatus'];
+    bloodGroup?: EmployeeData['bloodGroup'];
+  }>({
     phone: '',
     personalEmail: '',
     address: {
@@ -37,8 +60,8 @@ export default function MyProfilePage() {
       bankName: '',
       branchName: ''
     },
-    maritalStatus: 'Single' as 'Single' | 'Married' | 'Divorced' | 'Widowed',
-    bloodGroup: '' as string | undefined
+    maritalStatus: 'Single',
+    bloodGroup: undefined
   });
 
   useEffect(() => {
@@ -59,7 +82,7 @@ export default function MyProfilePage() {
           emergencyContact: emp.emergencyContact || { name: '', relationship: '', phone: '' },
           bankDetails: emp.bankDetails || { accountNumber: '', ifscCode: '', bankName: '', branchName: '' },
           maritalStatus: emp.maritalStatus || 'Single',
-          bloodGroup: emp.bloodGroup || ''
+          bloodGroup: (emp.bloodGroup as EmployeeData['bloodGroup'] | undefined) ?? undefined
         });
       }
     } catch (error: any) {
@@ -136,15 +159,21 @@ export default function MyProfilePage() {
                 <AvatarImage src={profile.profileImage} alt={profile.firstName} />
                 <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
               </Avatar>
-              <label className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700">
+              <input
+                id={photoInputId}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={handlePhotoUpload}
+                disabled={uploadingPhoto}
+                aria-label="Upload profile photo"
+              />
+              <label
+                htmlFor={photoInputId}
+                className="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700"
+              >
                 <Camera className="w-4 h-4" />
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handlePhotoUpload}
-                  disabled={uploadingPhoto}
-                />
+                <span className="sr-only">Upload profile photo</span>
               </label>
             </div>
             <div className="flex-1">
@@ -213,8 +242,12 @@ export default function MyProfilePage() {
               <div className="space-y-2">
                 <Label>Blood Group</Label>
                 <Select
-                  value={formData.bloodGroup || ''}
-                  onValueChange={(value) => setFormData({ ...formData, bloodGroup: value || undefined })}
+                  value={formData.bloodGroup ?? ''}
+                  onValueChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      bloodGroup: value ? (value as EmployeeData['bloodGroup']) : undefined
+                    })}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select" />
@@ -442,6 +475,7 @@ export default function MyProfilePage() {
     </div>
   );
 }
+
 
 
 

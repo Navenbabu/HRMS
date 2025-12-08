@@ -51,6 +51,13 @@ export const ROUTES = {
   DOCUMENTS: '/documents',
   DOCUMENT_UPLOAD: '/documents/upload',
 
+  // Claims
+  CLAIMS_MY: '/claims/my-claims',
+  CLAIMS_NEW: '/claims/new',
+  CLAIMS_DETAIL: '/claims/:id',
+  CLAIMS_APPROVALS: '/claims/approvals',
+  CLAIMS_ADMIN: '/claims/admin',
+
   // Grievances
   MY_GRIEVANCES: '/grievances/my-grievances',
   GRIEVANCE_SUBMIT: '/grievances/submit',
