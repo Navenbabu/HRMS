@@ -1,0 +1,10 @@
+import express from 'express';
+import { getDashboardStats } from '../controllers/dashboard.controller.js';
+import { authenticate } from '../middleware/auth.middleware.js';
+
+const router = express.Router();
+
+// Get dashboard stats (role-based)
+router.get('/stats', authenticate, getDashboardStats);
+
+export default router;
