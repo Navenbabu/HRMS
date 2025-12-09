@@ -1,6 +1,7 @@
 import Claim from '../models/Claim.js';
 import Employee from '../models/Employee.js';
 import ClaimCategory from '../models/ClaimCategory.js';
+import { notifyClaimStatusChange } from '../utils/notification.helper.js';
 
 const buildReceiptPayload = (files = []) =>
   files.map((file) => ({
@@ -40,6 +41,57 @@ export const getClaims = async (req, res, next) => {
 
     const claims = await Claim.find(query)
       .populate('employee', 'firstName lastName employeeId')
+      .populate('user', 'username email')
+      .populate('approvedBy', 'username email')
+      .populate('rejectedBy', 'username email')
+      .sort({ claimDate: -1, createdAt: -1 });
+
+    res.json({ success: true, data: claims });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getClaimsApprovals = async (req, res, next) => {
+  try {
+    // Managers see only their reporters' submitted claims; hr_admin/admin can see all submitted.
+    const { status = 'submitted' } = req.query;
+    const statusFilter = status || 'submitted';
+
+    const query = {
+      isDeleted: false,
+      status: statusFilter
+    };
+
+    if (req.user.role === 'manager') {
+      const team = await Employee.find({ reportingManager: req.user._id, isDeleted: false }).select('_id');
+      const teamIds = team.map((e) => e._id);
+      query.employee = { $in: teamIds.length ? teamIds : [null] };
+    }
+
+    const claims = await Claim.find(query)
+      .populate('employee', 'firstName lastName employeeId reportingManager')
+      .populate('user', 'username email')
+      .populate('approvedBy', 'username email')
+      .populate('rejectedBy', 'username email')
+      .sort({ claimDate: -1, createdAt: -1 });
+
+    res.json({ success: true, data: claims });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getClaimsAdmin = async (req, res, next) => {
+  try {
+    const { status, category, employeeId } = req.query;
+    const query = { isDeleted: false };
+    if (status) query.status = status;
+    if (category) query.category = category;
+    if (employeeId) query.employee = employeeId;
+
+    const claims = await Claim.find(query)
+      .populate('employee', 'firstName lastName employeeId reportingManager')
       .populate('user', 'username email')
       .populate('approvedBy', 'username email')
       .populate('rejectedBy', 'username email')
@@ -156,6 +208,13 @@ export const submitClaim = async (req, res, next) => {
     claim.submittedDate = new Date();
 
     await claim.save();
+
+    // Notify manager/admins of new submission
+    const employee = await Employee.findById(claim.employee).select('reportingManager');
+    notifyClaimSubmitted(claim, employee).catch((err) =>
+      console.error('Failed to send claim submission notification:', err)
+    );
+
     res.json({ success: true, data: claim, message: 'Claim submitted successfully' });
   } catch (error) {
     next(error);
@@ -181,6 +240,12 @@ export const approveClaim = async (req, res, next) => {
     claim.rejectionReason = undefined;
 
     await claim.save();
+
+    // Fire-and-forget notification – do not block response if it fails.
+    notifyClaimStatusChange(claim, 'approved').catch((err) =>
+      console.error('Failed to send claim approval notification:', err)
+    );
+
     res.json({ success: true, data: claim, message: 'Claim approved' });
   } catch (error) {
     next(error);
@@ -205,6 +270,11 @@ export const rejectClaim = async (req, res, next) => {
     claim.rejectionReason = reason || 'No reason provided';
 
     await claim.save();
+
+    notifyClaimStatusChange(claim, 'rejected').catch((err) =>
+      console.error('Failed to send claim rejection notification:', err)
+    );
+
     res.json({ success: true, data: claim, message: 'Claim rejected' });
   } catch (error) {
     next(error);
@@ -229,6 +299,11 @@ export const markAsPaid = async (req, res, next) => {
     claim.paymentReference = paymentReference || undefined;
 
     await claim.save();
+
+    notifyClaimStatusChange(claim, 'paid').catch((err) =>
+      console.error('Failed to send claim paid notification:', err)
+    );
+
     res.json({ success: true, data: claim, message: 'Claim marked as paid' });
   } catch (error) {
     next(error);

@@ -58,6 +58,9 @@ export const ROUTES = {
   CLAIMS_APPROVALS: '/claims/approvals',
   CLAIMS_ADMIN: '/claims/admin',
 
+  // Notifications
+  NOTIFICATIONS: '/notifications',
+
   // Grievances
   MY_GRIEVANCES: '/grievances/my-grievances',
   GRIEVANCE_SUBMIT: '/grievances/submit',

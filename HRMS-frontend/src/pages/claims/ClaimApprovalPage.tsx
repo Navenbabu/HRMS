@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { claimService } from '@/services/claim.service';
 import { Claim } from '@/types/claim.types';
 import { toast } from 'sonner';
@@ -9,11 +11,14 @@ import { toast } from 'sonner';
 export default function ClaimApprovalPage() {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [loading, setLoading] = useState(true);
+  const [rejectModalOpen, setRejectModalOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectId, setRejectId] = useState<string | null>(null);
 
   const loadClaims = async () => {
     try {
       setLoading(true);
-      const res = await claimService.getClaims({ status: 'submitted' });
+      const res = await claimService.getClaimsApprovals({ status: 'submitted' });
       setClaims(res.data || []);
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to load claims');
@@ -37,10 +42,19 @@ export default function ClaimApprovalPage() {
   };
 
   const handleReject = async (id: string) => {
-    const reason = prompt('Enter rejection reason') || undefined;
+    setRejectId(id);
+    setRejectReason('');
+    setRejectModalOpen(true);
+  };
+
+  const confirmReject = async () => {
+    if (!rejectId) return;
     try {
-      await claimService.rejectClaim(id, reason);
+      await claimService.rejectClaim(rejectId, rejectReason || undefined);
       toast.success('Claim rejected');
+      setRejectModalOpen(false);
+      setRejectId(null);
+      setRejectReason('');
       loadClaims();
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to reject claim');
@@ -103,6 +117,26 @@ export default function ClaimApprovalPage() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={rejectModalOpen} onOpenChange={setRejectModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject claim</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Rejection reason</label>
+            <Input
+              placeholder="Optional reason"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectModalOpen(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={confirmReject}>Reject</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

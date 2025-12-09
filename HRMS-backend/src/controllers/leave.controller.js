@@ -1,6 +1,7 @@
 ﻿import Leave from '../models/Leave.js';
 import LeaveBalance from '../models/LeaveBalance.js';
 import Employee from '../models/Employee.js';
+import { notifyLeaveStatusChange } from '../utils/notification.helper.js';
 
 // Get leave applications
 // Get leave applications
@@ -35,6 +36,51 @@ export const getLeaves = async (req, res, next) => {
       success: true,
       data: { leaves }
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getLeavesApprovals = async (req, res, next) => {
+  try {
+    const { status = 'pending' } = req.query;
+    const query = { status };
+
+    if (req.user.role === 'manager') {
+      const team = await Employee.find({ reportingManager: req.user._id, isDeleted: false }).select('_id');
+      const teamIds = team.map((e) => e._id);
+      query.employee = { $in: teamIds.length ? teamIds : [null] };
+    }
+
+    const leaves = await Leave.find(query)
+      .populate('employee', 'firstName lastName employeeId reportingManager')
+      .populate('approvedBy', 'username')
+      .sort({ appliedDate: -1 });
+
+    res.status(200).json({ success: true, data: { leaves } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getLeavesAdmin = async (req, res, next) => {
+  try {
+    const { status, startDate, endDate, employeeId } = req.query;
+    const query = {};
+
+    if (status) query.status = status;
+    if (employeeId) query.employee = employeeId;
+    if (startDate && endDate) {
+      query.startDate = { $gte: new Date(startDate) };
+      query.endDate = { $lte: new Date(endDate) };
+    }
+
+    const leaves = await Leave.find(query)
+      .populate('employee', 'firstName lastName employeeId reportingManager')
+      .populate('approvedBy', 'username')
+      .sort({ appliedDate: -1 });
+
+    res.status(200).json({ success: true, data: { leaves } });
   } catch (error) {
     next(error);
   }
@@ -157,6 +203,12 @@ export const applyLeave = async (req, res, next) => {
       status: 'pending' // Force status to pending on new application
     });
 
+    // Notify manager/admins of new leave request
+    const employee = await Employee.findById(employeeId).select('reportingManager');
+    notifyLeaveSubmitted(leave, employee).catch((err) =>
+      console.error('Failed to send leave submission notification:', err)
+    );
+
     res.status(201).json({
       success: true,
       data: leave,
@@ -205,6 +257,13 @@ export const updateLeaveStatus = async (req, res, next) => {
           arrayFilters: [{ 'elem.leaveType': leave.leaveType }],
           new: true
         }
+      );
+    }
+
+    // Fire notification for approved / rejected statuses
+    if (status === 'approved' || status === 'rejected') {
+      notifyLeaveStatusChange(leave, status).catch((err) =>
+        console.error('Failed to send leave status notification:', err)
       );
     }
 

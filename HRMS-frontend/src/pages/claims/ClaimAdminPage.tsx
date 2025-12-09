@@ -17,7 +17,7 @@ export default function ClaimAdminPage() {
   const loadClaims = async () => {
     try {
       setLoading(true);
-      const res = await claimService.getClaims(status === 'all' ? undefined : { status });
+      const res = await claimService.getClaimsAdmin(status === 'all' ? undefined : { status });
       setClaims(res.data || []);
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to load claims');

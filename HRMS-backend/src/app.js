@@ -16,6 +16,7 @@ import documentRoutes from './routes/document.routes.js';
 import grievanceRoutes from './routes/grievance.routes.js';
 import organizationRoutes from './routes/organization.routes.js';
 import claimRoutes from './routes/claim.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 import authenticate from './middleware/auth.middleware.js';
 import Claim from './models/Claim.js';
 import Employee from './models/Employee.js';
@@ -58,6 +59,7 @@ app.use('/api/documents', documentRoutes);
 app.use('/api/grievances', grievanceRoutes);
 app.use('/api/organization', organizationRoutes);
 app.use('/api/claims', claimRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Dashboard endpoint (inline to avoid import issues)
 app.get('/api/dashboard/stats', authenticate, async (req, res) => {

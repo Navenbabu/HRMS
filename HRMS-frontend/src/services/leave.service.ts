@@ -14,6 +14,18 @@ export const leaveService = {
         return response.data;
     },
 
+    // Manager approvals
+    async getLeavesApprovals(filters?: LeaveFilters) {
+        const response = await api.get('/leaves/approvals', { params: filters });
+        return response.data;
+    },
+
+    // Admin overview
+    async getLeavesAdmin(filters?: LeaveFilters) {
+        const response = await api.get('/leaves/admin', { params: filters });
+        return response.data;
+    },
+
     // Get leave balance
     async getLeaveBalance(employeeId: string) {
         const response = await api.get(`/leaves/balance/${employeeId}`);

@@ -18,6 +18,16 @@ export const claimService = {
     return response.data as { success: boolean; data: Claim[] };
   },
 
+  async getClaimsApprovals(filters?: ClaimFilters) {
+    const response = await api.get('/claims/approvals', { params: filters });
+    return response.data as { success: boolean; data: Claim[] };
+  },
+
+  async getClaimsAdmin(filters?: ClaimFilters) {
+    const response = await api.get('/claims/admin', { params: filters });
+    return response.data as { success: boolean; data: Claim[] };
+  },
+
   async getCategories() {
     const response = await api.get('/claims/categories/list');
     return response.data as { success: boolean; data: { name: string; code: string; description?: string; maxAmount?: number; requiresReceipt?: boolean; isActive: boolean; _id: string; }[] };

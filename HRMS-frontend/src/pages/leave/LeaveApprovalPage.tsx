@@ -9,17 +9,23 @@ import { LeaveApplication } from '@/types/leave.types';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function LeaveApprovalPage() {
   const [leaves, setLeaves] = useState<LeaveApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [targetId, setTargetId] = useState<string | null>(null);
+  const [targetStatus, setTargetStatus] = useState<'approved' | 'rejected'>('approved');
+  const [remarks, setRemarks] = useState('');
 
   const fetchLeaves = async () => {
     try {
       setLoading(true);
-      // Fetch ALL leaves (no status filter) so we can tabulate them
-      const response = await leaveService.getLeaves();
+      // Fetch approvals scoped to manager/admin
+      const response = await leaveService.getLeavesApprovals({ status: 'pending' });
       if (response.success) {
         setLeaves(response.data.leaves);
       }
@@ -35,10 +41,22 @@ export default function LeaveApprovalPage() {
     fetchLeaves();
   }, []);
 
-  const handleStatusUpdate = async (id: string, status: 'approved' | 'rejected') => {
+  const openStatusModal = (id: string, status: 'approved' | 'rejected') => {
+    setTargetId(id);
+    setTargetStatus(status);
+    setRemarks('');
+    setModalOpen(true);
+  };
+
+  const handleStatusUpdate = async () => {
+    if (!targetId) return;
+    const status = targetStatus;
     try {
-      await leaveService.updateLeaveStatus(id, status);
+      await leaveService.updateLeaveStatus(targetId, status, remarks || undefined);
       toast.success(`Leave ${status} successfully`);
+      setModalOpen(false);
+      setTargetId(null);
+      setRemarks('');
       fetchLeaves(); // Refresh list
     } catch (error: any) {
       console.error('Update status error:', error);
@@ -88,7 +106,7 @@ export default function LeaveApprovalPage() {
               size="sm"
               variant="outline"
               className="text-red-500 hover:text-red-600 hover:bg-red-50 border-red-200"
-              onClick={() => handleStatusUpdate(leave._id, 'rejected')}
+              onClick={() => openStatusModal(leave._id, 'rejected')}
             >
               <XCircle className="w-4 h-4 mr-2" />
               Reject
@@ -96,7 +114,7 @@ export default function LeaveApprovalPage() {
             <Button
               size="sm"
               className="bg-green-600 hover:bg-green-700 text-white"
-              onClick={() => handleStatusUpdate(leave._id, 'approved')}
+              onClick={() => openStatusModal(leave._id, 'approved')}
             >
               <CheckCircle2 className="w-4 h-4 mr-2" />
               Approve
@@ -179,6 +197,32 @@ export default function LeaveApprovalPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{targetStatus === 'approved' ? 'Approve leave' : 'Reject leave'}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Remarks (optional)</label>
+            <Textarea
+              placeholder="Add remarks for this decision"
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              rows={3}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button
+              variant={targetStatus === 'approved' ? 'default' : 'destructive'}
+              onClick={handleStatusUpdate}
+            >
+              {targetStatus === 'approved' ? 'Approve' : 'Reject'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

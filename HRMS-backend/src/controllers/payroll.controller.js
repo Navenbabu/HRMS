@@ -3,6 +3,7 @@ import Payroll from '../models/Payroll.js';
 import SalaryStructure from '../models/SalaryStructure.js';
 import Employee from '../models/Employee.js';
 import Leave from '../models/Leave.js';
+import { notifyPayrollProcessed } from '../utils/notification.helper.js';
 // import Attendance from '../models/Attendance.js'; // Will integrate in next step of logic
 
 // 1. Manage Salary Structure
@@ -183,6 +184,11 @@ export const processPayroll = async (req, res, next) => {
       );
 
       processedPayrolls.push(payroll);
+
+      // Optional: notify employee that payroll has been processed for them
+      notifyPayrollProcessed(emp._id, payroll).catch((err) =>
+        console.error('Failed to send payroll processed notification:', err)
+      );
     }
 
     res.status(200).json({

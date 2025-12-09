@@ -1,7 +1,7 @@
 # HRMS Project - Complete Sprint Summary
 
 **Last Updated:** December 2024  
-**Overall Progress:** 60% Complete (6 of 10 sprints)
+**Overall Progress:** 80% Complete (8 of 10 sprints)
 
 ---
 
@@ -15,14 +15,14 @@
 | 4 | Leave Management | ✅ Complete | 100% | P0 |
 | 5 | Payroll & Salary | ✅ Complete | 100% | P0 |
 | 6 | Profile & Documents | ✅ Complete | 100% | P1 |
-| 7 | Claims & Reimbursements | 📋 Ready | 0% | P1 |
-| 8 | Notifications | 📋 Pending | 0% | P1 |
+| 7 | Claims & Reimbursements | ✅ Complete | 100% | P1 |
+| 8 | Notifications | ✅ Complete | 100% | P1 |
 | 9 | Performance | 📋 Pending | 0% | P2 |
 | 10 | Grievance | 📋 Pending | 0% | P2 |
 
 ---
 
-## ✅ Completed Sprints (6/10)
+## ✅ Completed Sprints (8/10)
 
 ### Sprint 1: Employee Authentication ✅
 - JWT authentication
@@ -76,19 +76,34 @@
 ## 📋 Next Sprint: Sprint 7
 
 ### Sprint 7: Claims & Reimbursements
-**Status:** READY TO START  
+**Status:** COMPLETE  
 **Priority:** MEDIUM (P1)  
 **Estimated Duration:** 2-3 days
 
-**Planned Features:**
-- Submit expense claims
-- Upload receipts
-- Claim categories (travel, food, medical)
-- Approval workflow
-- Payment tracking
-- Admin management
+**Delivered Features (see Sprint 7 completion doc for full details):**
+- Submit expense claims with receipts
+- Claim categories and limits
+- Approval and payment workflow
+- Admin claims management
 
-**📋 Detailed Plan:** See **[SPRINT7_PLAN.md](./SPRINT7_PLAN.md)**
+**📋 Detailed Plan:** See **[SPRINT7_PLAN.md](./SPRINT7_PLAN.md)**  
+**✅ Completion:** See **[Sprint7_completed.md](./Sprint7_completed.md)**
+
+---
+
+### Sprint 8: Notifications & Alerts
+**Status:** COMPLETE  
+**Priority:** MEDIUM (P1)  
+**Estimated Duration:** 1–2 days
+
+**Delivered Features:**
+- In-app notification center + navbar bell with unread count
+- Claim and leave submission/decision notifications
+- Manager/admin visibility via approvals/admin endpoints
+- Payroll notification stub for processed payslips
+
+**📋 Detailed Plan:** See **[SPRINT8_PLAN.md](./SPRINT8_PLAN.md)**  
+**✅ Completion:** See **[SPRINT8_COMPLETION.md](./SPRINT8_COMPLETION.md)**
 
 ---
 
@@ -125,13 +140,10 @@
 ## 🚀 Next Steps
 
 **Immediate:**
-1. Start Sprint 7: Claims & Reimbursements
-2. Build Claim model and APIs
-3. Create claim submission UI
+1. Start Sprint 9: Performance Management
 
 **This Month:**
-1. Complete Sprint 7
-2. Start Sprint 8 (Notifications)
+1. Complete Sprint 9
 
 **Next 2 Months:**
 1. Complete Sprints 9-10
@@ -140,7 +152,7 @@
 
 ---
 
-**Current Status:** Ready to start Sprint 7! 🚀
+**Current Status:** Sprint 8 completed; ready to start Sprint 9.
 
 
 

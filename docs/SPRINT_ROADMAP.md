@@ -89,7 +89,7 @@
 ---
 
 ### Sprint 8: Notifications & Alerts
-**Status:** PENDING  
+**Status:** READY TO START  
 **Estimated Duration:** 1-2 days  
 **Priority:** MEDIUM
 
@@ -100,12 +100,14 @@
 - Payroll release notifications
 - Claim status updates
 - In-app notification center
-- Email notifications (optional)
-- Push notifications (optional)
+- Email notifications (optional, future)
+- Push notifications (optional, future)
 - Mark as read/unread
 
 **Database Changes:**
 - New: Notification model
+
+**Detailed Plan:** See **[SPRINT8_PLAN.md](./SPRINT8_PLAN.md)** for full implementation details.
 
 ---
 

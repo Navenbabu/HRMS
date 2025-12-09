@@ -54,6 +54,9 @@ import MyGrievancesPage from '@/pages/grievances/MyGrievancesPage';
 import GrievanceFormPage from '@/pages/grievances/GrievanceFormPage';
 import GrievanceAdminPage from '@/pages/grievances/GrievanceAdminPage';
 
+// Notifications
+import NotificationCenterPage from '@/pages/notifications/NotificationCenterPage';
+
 // Claims
 import MyClaimsPage from '@/pages/claims/MyClaimsPage';
 import ClaimFormPage from '@/pages/claims/ClaimFormPage';
@@ -127,6 +130,9 @@ export function AppRouter() {
         <Route path={ROUTES.CLAIMS_DETAIL} element={<ProtectedRoute><ClaimFormPage /></ProtectedRoute>} />
         <Route path={ROUTES.CLAIMS_APPROVALS} element={<ProtectedRoute requiredRole={['manager', 'hr_admin', 'admin']}><ClaimApprovalPage /></ProtectedRoute>} />
         <Route path={ROUTES.CLAIMS_ADMIN} element={<ProtectedRoute requiredRole={['hr_admin', 'admin']}><ClaimAdminPage /></ProtectedRoute>} />
+
+        {/* Notifications */}
+        <Route path={ROUTES.NOTIFICATIONS} element={<ProtectedRoute><NotificationCenterPage /></ProtectedRoute>} />
 
         {/* Grievances */}
         <Route path={ROUTES.MY_GRIEVANCES} element={<ProtectedRoute><MyGrievancesPage /></ProtectedRoute>} />

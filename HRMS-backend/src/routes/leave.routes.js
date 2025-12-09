@@ -1,6 +1,8 @@
 ﻿import express from 'express';
 import {
   getLeaves,
+  getLeavesApprovals,
+  getLeavesAdmin,
   applyLeave,
   updateLeaveStatus,
   getLeaveBalance,
@@ -15,6 +17,8 @@ const router = express.Router();
 router.use(authenticate);
 
 router.get('/stats', getLeaveStats);
+router.get('/approvals', authorize('manager', 'hr_admin', 'admin'), getLeavesApprovals);
+router.get('/admin', authorize('hr_admin', 'admin'), getLeavesAdmin);
 router.get('/', getLeaves);
 router.post('/', applyLeave);
 router.put('/:id/status', authorize('manager', 'hr_admin', 'admin'), updateLeaveStatus);
