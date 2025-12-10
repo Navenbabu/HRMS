@@ -1,7 +1,7 @@
 import Claim from '../models/Claim.js';
 import Employee from '../models/Employee.js';
 import ClaimCategory from '../models/ClaimCategory.js';
-import { notifyClaimStatusChange } from '../utils/notification.helper.js';
+import { notifyClaimStatusChange, notifyClaimSubmitted } from '../utils/notification.helper.js';
 
 const buildReceiptPayload = (files = []) =>
   files.map((file) => ({
@@ -29,11 +29,19 @@ export const getClaims = async (req, res, next) => {
     const { status, category, employeeId } = req.query;
     const query = { isDeleted: false };
 
-    if (req.user.role === 'employee') {
-      const employee = await findEmployeeForUser(req.user._id);
-      query.employee = employee._id;
-    } else if (employeeId) {
+    // If employeeId is provided in query AND user is admin/manager, filter by that employee
+    if (employeeId && (req.user.role === 'admin' || req.user.role === 'hr_admin' || req.user.role === 'manager')) {
       query.employee = employeeId;
+    } else {
+      // For all users, try to find their employee profile
+      // If they don't have one (e.g., pure admin accounts), return empty array
+      try {
+        const employee = await findEmployeeForUser(req.user._id);
+        query.employee = employee._id;
+      } catch (error) {
+        // User doesn't have an employee profile, return empty claims
+        return res.json({ success: true, data: [] });
+      }
     }
 
     if (status) query.status = status;

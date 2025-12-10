@@ -55,11 +55,29 @@ export default function NotificationCenterPage() {
         );
       }
 
+      // Get user role from localStorage
+      const userStr = localStorage.getItem('hrms_user');
+      const user = userStr ? JSON.parse(userStr) : null;
+      const userRole = user?.role || 'employee';
+
       if (notification.entityType === 'CLAIM' && notification.entityId) {
-        navigate(`/claims/${notification.entityId}`);
-      } else if (notification.entityType === 'LEAVE') {
-        // For now, navigate to My Leave page
-        navigate(ROUTES.MY_LEAVE);
+        // Role-based navigation for claims
+        if (userRole === 'admin' || userRole === 'hr_admin' || userRole === 'manager') {
+          // Admin/Manager: Navigate to detail view page
+          navigate(`/claims/detail/${notification.entityId}`);
+        } else {
+          // Employee: Navigate to My Claims
+          navigate(ROUTES.CLAIMS_MY);
+        }
+      } else if (notification.entityType === 'LEAVE' && notification.entityId) {
+        // Role-based navigation for leaves
+        if (userRole === 'admin' || userRole === 'hr_admin' || userRole === 'manager') {
+          // Admin/Manager: Navigate to leave approvals page
+          navigate(ROUTES.LEAVE_APPROVAL);
+        } else {
+          // Employee: Navigate to their leave page
+          navigate(ROUTES.MY_LEAVE);
+        }
       } else if (notification.entityType === 'PAYROLL') {
         navigate(ROUTES.MY_PAYSLIPS);
       }
@@ -134,9 +152,8 @@ export default function NotificationCenterPage() {
                   key={n._id}
                   type="button"
                   onClick={() => handleClickNotification(n)}
-                  className={`w-full text-left py-3 px-2 flex items-start justify-between hover:bg-gray-50 ${
-                    !n.isRead ? 'bg-blue-50/60' : ''
-                  }`}
+                  className={`w-full text-left py-3 px-2 flex items-start justify-between hover:bg-gray-50 ${!n.isRead ? 'bg-blue-50/60' : ''
+                    }`}
                 >
                   <div>
                     <div className="flex items-center gap-2">

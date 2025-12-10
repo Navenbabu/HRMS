@@ -55,6 +55,7 @@ export const ROUTES = {
   CLAIMS_MY: '/claims/my-claims',
   CLAIMS_NEW: '/claims/new',
   CLAIMS_DETAIL: '/claims/:id',
+  CLAIMS_DETAIL_VIEW: '/claims/detail/:id',
   CLAIMS_APPROVALS: '/claims/approvals',
   CLAIMS_ADMIN: '/claims/admin',
 

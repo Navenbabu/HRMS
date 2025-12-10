@@ -43,8 +43,8 @@ import MyPayslipsPage from '@/pages/payroll/MyPayslipsPage';
 import PayrollAdminPage from '@/pages/payroll/PayrollAdminPage';
 
 // Performance
-import MyPerformancePage from '@/pages/performance/MyPerformancePage';
-import PerformanceReviewPage from '@/pages/performance/PerformanceReviewPage';
+import PerformanceDashboard from '@/pages/performance/PerformanceDashboard';
+import PerformanceCycleAdmin from '@/pages/performance/PerformanceCycleAdmin';
 
 // Documents
 import DocumentListPage from '@/pages/documents/DocumentListPage';
@@ -60,6 +60,7 @@ import NotificationCenterPage from '@/pages/notifications/NotificationCenterPage
 // Claims
 import MyClaimsPage from '@/pages/claims/MyClaimsPage';
 import ClaimFormPage from '@/pages/claims/ClaimFormPage';
+import ClaimDetailPage from '@/pages/claims/ClaimDetailPage';
 import ClaimApprovalPage from '@/pages/claims/ClaimApprovalPage';
 import ClaimAdminPage from '@/pages/claims/ClaimAdminPage';
 
@@ -118,8 +119,8 @@ export function AppRouter() {
         <Route path={ROUTES.PAYROLL_ADMIN} element={<ProtectedRoute requiredRole={['hr_admin', 'admin']}><PayrollAdminPage /></ProtectedRoute>} />
 
         {/* Performance */}
-        <Route path={ROUTES.MY_PERFORMANCE} element={<ProtectedRoute><MyPerformancePage /></ProtectedRoute>} />
-        <Route path={ROUTES.PERFORMANCE_REVIEW} element={<ProtectedRoute requiredRole={['manager', 'hr_admin', 'admin']}><PerformanceReviewPage /></ProtectedRoute>} />
+        <Route path={ROUTES.MY_PERFORMANCE} element={<ProtectedRoute><PerformanceDashboard /></ProtectedRoute>} />
+        <Route path={ROUTES.PERFORMANCE_REVIEW} element={<ProtectedRoute requiredRole={['admin', 'hr_admin']}><PerformanceCycleAdmin /></ProtectedRoute>} />
 
         {/* Documents */}
         <Route path={ROUTES.DOCUMENTS} element={<ProtectedRoute><DocumentListPage /></ProtectedRoute>} />
@@ -128,6 +129,7 @@ export function AppRouter() {
         <Route path={ROUTES.CLAIMS_MY} element={<ProtectedRoute><MyClaimsPage /></ProtectedRoute>} />
         <Route path={ROUTES.CLAIMS_NEW} element={<ProtectedRoute><ClaimFormPage /></ProtectedRoute>} />
         <Route path={ROUTES.CLAIMS_DETAIL} element={<ProtectedRoute><ClaimFormPage /></ProtectedRoute>} />
+        <Route path={ROUTES.CLAIMS_DETAIL_VIEW} element={<ProtectedRoute><ClaimDetailPage /></ProtectedRoute>} />
         <Route path={ROUTES.CLAIMS_APPROVALS} element={<ProtectedRoute requiredRole={['manager', 'hr_admin', 'admin']}><ClaimApprovalPage /></ProtectedRoute>} />
         <Route path={ROUTES.CLAIMS_ADMIN} element={<ProtectedRoute requiredRole={['hr_admin', 'admin']}><ClaimAdminPage /></ProtectedRoute>} />
 

@@ -28,9 +28,17 @@ export interface Claim {
   receipts: ClaimReceipt[];
   status: ClaimStatus;
   submittedDate?: string;
-  approvedBy?: string;
+  approvedBy?: string | {
+    _id: string;
+    username: string;
+    email: string;
+  };
   approvedDate?: string;
-  rejectedBy?: string;
+  rejectedBy?: string | {
+    _id: string;
+    username: string;
+    email: string;
+  };
   rejectedDate?: string;
   rejectionReason?: string;
   paidDate?: string;

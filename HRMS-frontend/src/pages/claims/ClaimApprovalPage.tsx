@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { claimService } from '@/services/claim.service';
 import { Claim } from '@/types/claim.types';
 import { toast } from 'sonner';
+import ClaimDetailsModal from '@/components/claims/ClaimDetailsModal';
 
 export default function ClaimApprovalPage() {
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -14,6 +15,8 @@ export default function ClaimApprovalPage() {
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [rejectId, setRejectId] = useState<string | null>(null);
+  const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
 
   const loadClaims = async () => {
     try {
@@ -102,12 +105,35 @@ export default function ClaimApprovalPage() {
                       <td className="py-2 pr-4">{claim.title}</td>
                       <td className="py-2 pr-4">₹ {claim.amount}</td>
                       <td className="py-2 pr-4">{new Date(claim.claimDate).toLocaleDateString()}</td>
-                      <td className="py-2 pr-4">
-                        <Badge>Submitted</Badge>
-                      </td>
-                      <td className="py-2 pr-4 text-right space-x-2">
-                        <Button size="sm" onClick={() => handleApprove(claim._id)}>Approve</Button>
-                        <Button size="sm" variant="destructive" onClick={() => handleReject(claim._id)}>Reject</Button>
+                      <td className="px-4 py-3 text-sm">
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedClaim(claim);
+                              setDetailsModalOpen(true);
+                            }}
+                          >
+                            View
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => handleApprove(claim._id)}
+                            disabled={loading}
+                            className="bg-green-600 hover:bg-green-700 text-white"
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleReject(claim._id)}
+                            disabled={loading}
+                          >
+                            Reject
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -137,6 +163,15 @@ export default function ClaimApprovalPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ClaimDetailsModal
+        claim={selectedClaim}
+        isOpen={detailsModalOpen}
+        onClose={() => {
+          setDetailsModalOpen(false);
+          setSelectedClaim(null);
+        }}
+      />
     </div>
   );
 }

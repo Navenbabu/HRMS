@@ -1,86 +1,71 @@
-export type PerformanceStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'COMPLETED';
-export type PerformanceRating = 'OUTSTANDING' | 'VERY_GOOD' | 'GOOD' | 'SATISFACTORY' | 'NEEDS_IMPROVEMENT';
-
-export interface PerformanceReview {
-  id: string;
-  employeeId: string;
-  employeeName: string;
-  department: string;
-  designation: string;
-  reviewPeriodStart: string;
-  reviewPeriodEnd: string;
-  reviewYear: number;
-  
-  // Self Assessment
-  selfAssessment?: {
-    achievements: string;
-    challenges: string;
-    training: string;
-    goals: string;
-    submittedAt?: string;
-  };
-  
-  // Reporting Officer Assessment
-  reportingOfficerId?: string;
-  reportingOfficerName?: string;
-  reportingOfficerReview?: {
-    workQuality: number; // 1-10
-    productivity: number;
-    initiative: number;
-    teamwork: number;
-    communication: number;
-    leadership: number;
-    punctuality: number;
-    overallRating: PerformanceRating;
-    strengths: string;
-    areasOfImprovement: string;
-    recommendations: string;
-    submittedAt?: string;
-  };
-  
-  // Reviewing Officer Assessment
-  reviewingOfficerId?: string;
-  reviewingOfficerName?: string;
-  reviewingOfficerReview?: {
-    agreement: boolean;
-    overallRating: PerformanceRating;
-    comments: string;
-    submittedAt?: string;
-  };
-  
-  // Accepting Authority
-  acceptingAuthorityId?: string;
-  acceptingAuthorityName?: string;
-  acceptingAuthorityReview?: {
-    finalRating: PerformanceRating;
-    remarks: string;
-    promotionRecommended: boolean;
-    trainingRecommended: boolean;
-    submittedAt?: string;
-  };
-  
-  status: PerformanceStatus;
+export interface PerformanceCycle {
+  _id: string;
+  title: string;
+  description?: string;
+  startDate: string;
+  endDate: string;
+  status: 'DRAFT' | 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
   createdAt: string;
   updatedAt: string;
 }
 
-export interface PerformanceHistory {
-  employeeId: string;
-  reviews: {
-    year: number;
-    rating: PerformanceRating;
-    reviewId: string;
-  }[];
+export interface Goal {
+  _id: string;
+  user: string; // User ID
+  cycle: string | PerformanceCycle;
+  title: string;
+  description?: string;
+  category: 'PROFESSIONAL' | 'PERSONAL' | 'PROJECT' | 'LEARNING';
+  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  progress: number;
+  weightage: number;
+  managerComment?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface TrainingRecommendation {
-  id: string;
-  employeeId: string;
-  reviewId: string;
-  trainingType: string;
-  trainingName: string;
-  priority: 'HIGH' | 'MEDIUM' | 'LOW';
-  status: 'RECOMMENDED' | 'APPROVED' | 'COMPLETED';
-  recommendedBy: string;
-  recommendedAt: string;
+export interface PerformanceReview {
+  _id: string;
+  employee: any; // Populated User
+  reviewer: any; // Populated User
+  cycle: string | PerformanceCycle;
+  status: 'DRAFT' | 'SUBMITTED_BY_EMPLOYEE' | 'REVIEWED_BY_MANAGER' | 'FINALIZED';
+
+  selfRating?: number;
+  selfComment?: string;
+
+  managerRating?: number;
+  managerComment?: string;
+
+  finalRating?: number;
+  feedback?: string;
+
+  submittedAt?: string;
+  reviewedAt?: string;
+  finalizedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCycleData {
+  title: string;
+  startDate: string;
+  endDate: string;
+  description?: string;
+}
+
+export interface CreateGoalData {
+  cycleId: string;
+  title: string;
+  description?: string;
+  category: string;
+  weightage?: number;
+}
+
+export interface UpdateGoalData {
+  title?: string;
+  description?: string;
+  category?: string;
+  status?: string;
+  progress?: number;
 }

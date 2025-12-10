@@ -16,6 +16,7 @@ export interface Role {
 }
 
 export interface User {
+  _id?: string; // MongoDB document ID
   id: string;
   employeeId?: string | any; // Can be populated object
   username: string;

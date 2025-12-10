@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CheckCircle2, XCircle, Search, Clock, History } from 'lucide-react';
+import { CheckCircle2, XCircle, Search, Clock, History, Eye } from 'lucide-react';
 import { leaveService } from '@/services/leave.service';
 import { LeaveApplication } from '@/types/leave.types';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import LeaveDetailsModal from '@/components/leaves/LeaveDetailsModal';
 
 export default function LeaveApprovalPage() {
   const [leaves, setLeaves] = useState<LeaveApplication[]>([]);
@@ -20,6 +21,8 @@ export default function LeaveApprovalPage() {
   const [targetId, setTargetId] = useState<string | null>(null);
   const [targetStatus, setTargetStatus] = useState<'approved' | 'rejected'>('approved');
   const [remarks, setRemarks] = useState('');
+  const [selectedLeave, setSelectedLeave] = useState<LeaveApplication | null>(null);
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
 
   const fetchLeaves = async () => {
     try {
@@ -100,6 +103,17 @@ export default function LeaveApprovalPage() {
       </div>
 
       <div className="flex items-center gap-3 ml-4">
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setSelectedLeave(leave);
+            setDetailsModalOpen(true);
+          }}
+        >
+          <Eye className="w-4 h-4 mr-2" />
+          View
+        </Button>
         {!isHistory ? (
           <>
             <Button
@@ -223,6 +237,15 @@ export default function LeaveApprovalPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <LeaveDetailsModal
+        leave={selectedLeave}
+        isOpen={detailsModalOpen}
+        onClose={() => {
+          setDetailsModalOpen(false);
+          setSelectedLeave(null);
+        }}
+      />
     </div>
   );
 }

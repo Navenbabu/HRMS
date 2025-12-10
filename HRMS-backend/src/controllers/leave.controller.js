@@ -1,7 +1,7 @@
 ﻿import Leave from '../models/Leave.js';
 import LeaveBalance from '../models/LeaveBalance.js';
 import Employee from '../models/Employee.js';
-import { notifyLeaveStatusChange } from '../utils/notification.helper.js';
+import { notifyLeaveStatusChange, notifyLeaveSubmitted } from '../utils/notification.helper.js';
 
 // Get leave applications
 // Get leave applications
