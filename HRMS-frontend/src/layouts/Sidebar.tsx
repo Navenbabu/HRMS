@@ -18,12 +18,14 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { UserRole } from '@/types/auth.types';
+
 interface NavItem {
   label: string;
   icon?: React.ReactNode;
   path?: string;
   children?: NavItem[];
-  roles?: string[];
+  roles?: UserRole[];
   permission?: string;
 }
 
@@ -42,7 +44,7 @@ const navigationItems: NavItem[] = [
   {
     label: 'Organization',
     icon: <Building2 className="w-5 h-5" />,
-    roles: ['admin', 'hr_admin'],
+    roles: ['admin', 'hr_admin'] as UserRole[],
     children: [
       { label: 'Departments', path: ROUTES.DEPARTMENTS },
       { label: 'Designations', path: ROUTES.DESIGNATIONS },
@@ -55,8 +57,8 @@ const navigationItems: NavItem[] = [
     icon: <Calendar className="w-5 h-5" />,
     children: [
       { label: 'My Attendance', path: ROUTES.MY_ATTENDANCE },
-      { label: 'Team Attendance', path: ROUTES.TEAM_ATTENDANCE, roles: ['manager', 'hr_admin', 'admin'] },
-      { label: 'Admin Panel', path: ROUTES.ATTENDANCE_ADMIN, roles: ['hr_admin', 'admin'] },
+      { label: 'Team Attendance', path: ROUTES.TEAM_ATTENDANCE, roles: ['manager', 'hr_admin', 'admin'] as UserRole[] },
+      { label: 'Admin Panel', path: ROUTES.ATTENDANCE_ADMIN, roles: ['hr_admin', 'admin'] as UserRole[] },
     ],
   },
   {
@@ -66,8 +68,8 @@ const navigationItems: NavItem[] = [
       { label: 'My Leave', path: ROUTES.MY_LEAVE },
       { label: 'Apply Leave', path: ROUTES.LEAVE_APPLY },
       { label: 'Holidays', path: ROUTES.LEAVE_HOLIDAYS },
-      { label: 'Approvals', path: ROUTES.LEAVE_APPROVAL, roles: ['manager', 'hr_admin', 'admin'] },
-      { label: 'Admin Panel', path: ROUTES.LEAVE_ADMIN, roles: ['hr_admin', 'admin'] },
+      { label: 'Approvals', path: ROUTES.LEAVE_APPROVAL, roles: ['manager', 'hr_admin', 'admin'] as UserRole[] },
+      { label: 'Admin Panel', path: ROUTES.LEAVE_ADMIN, roles: ['hr_admin', 'admin'] as UserRole[] },
     ],
   },
   {
@@ -75,7 +77,7 @@ const navigationItems: NavItem[] = [
     icon: <DollarSign className="w-5 h-5" />,
     children: [
       { label: 'My Payslips', path: ROUTES.MY_PAYSLIPS },
-      { label: 'Admin Panel', path: ROUTES.PAYROLL_ADMIN, roles: ['hr_admin', 'admin'] },
+      { label: 'Admin Panel', path: ROUTES.PAYROLL_ADMIN, roles: ['hr_admin', 'admin'] as UserRole[] },
     ],
   },
   {
@@ -83,7 +85,10 @@ const navigationItems: NavItem[] = [
     icon: <TrendingUp className="w-5 h-5" />,
     children: [
       { label: 'My Performance', path: ROUTES.MY_PERFORMANCE },
-      { label: 'Review', path: ROUTES.PERFORMANCE_REVIEW, roles: ['manager', 'hr_admin', 'admin'] },
+      { label: 'My Goals', path: ROUTES.MY_GOALS }, // Employee: My Tasks/Goals
+      { label: 'Review Cycles', path: ROUTES.PERFORMANCE_REVIEW, roles: ['manager', 'hr_admin', 'admin'] },
+      { label: 'Manage Tasks', path: ROUTES.PERFORMANCE_TASKS, roles: ['manager', 'admin'] }, // Admin/Manager: Create/Assign
+      { label: 'Team Goals', path: ROUTES.TEAM_GOALS, roles: ['manager', 'admin'] }, // Manager: View Team Status
     ],
   },
   {
@@ -97,8 +102,8 @@ const navigationItems: NavItem[] = [
     children: [
       { label: 'My Claims', path: ROUTES.CLAIMS_MY },
       { label: 'Submit Claim', path: ROUTES.CLAIMS_NEW },
-      { label: 'Approvals', path: ROUTES.CLAIMS_APPROVALS, roles: ['manager', 'hr_admin', 'admin'] },
-      { label: 'Admin Panel', path: ROUTES.CLAIMS_ADMIN, roles: ['hr_admin', 'admin'] },
+      { label: 'Approvals', path: ROUTES.CLAIMS_APPROVALS, roles: ['manager', 'hr_admin', 'admin'] as UserRole[] },
+      { label: 'Admin Panel', path: ROUTES.CLAIMS_ADMIN, roles: ['hr_admin', 'admin'] as UserRole[] },
     ],
   },
   {
@@ -107,7 +112,7 @@ const navigationItems: NavItem[] = [
     children: [
       { label: 'My Grievances', path: ROUTES.MY_GRIEVANCES },
       { label: 'Submit New', path: ROUTES.GRIEVANCE_SUBMIT },
-      { label: 'Admin Panel', path: ROUTES.GRIEVANCE_ADMIN, roles: ['hr_admin', 'admin'] },
+      { label: 'Admin Panel', path: ROUTES.GRIEVANCE_ADMIN, roles: ['hr_admin', 'admin'] as UserRole[] },
     ],
   },
   {
@@ -119,7 +124,7 @@ const navigationItems: NavItem[] = [
   {
     label: 'Admin',
     icon: <Settings className="w-5 h-5" />,
-    roles: ['admin'],
+    roles: ['admin'] as UserRole[],
     children: [
       { label: 'User Management', path: ROUTES.USER_MANAGEMENT },
       { label: 'Audit Log', path: ROUTES.AUDIT_LOG },

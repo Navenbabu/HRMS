@@ -70,5 +70,15 @@ export const performanceService = {
     submitManagerReview: async (id: string, data: { managerRating: number; managerComment: string; finalRating: number; feedback: string }) => {
         const response = await api.put<{ success: boolean; data: PerformanceReview }>(`/performance/reviews/${id}/manager-review`, data);
         return response.data;
+    },
+
+    getAllCycleReviews: async (cycleId: string) => {
+        const response = await api.get<{ success: boolean; data: PerformanceReview[] }>(`/performance/cycles/${cycleId}/reviews`);
+        return response.data;
+    },
+
+    getReviewById: async (reviewId: string) => {
+        const response = await api.get<{ success: boolean; data: PerformanceReview }>(`/performance/reviews/${reviewId}`);
+        return response.data;
     }
 };

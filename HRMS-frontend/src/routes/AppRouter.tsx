@@ -45,6 +45,14 @@ import PayrollAdminPage from '@/pages/payroll/PayrollAdminPage';
 // Performance
 import PerformanceDashboard from '@/pages/performance/PerformanceDashboard';
 import PerformanceCycleAdmin from '@/pages/performance/PerformanceCycleAdmin';
+import CycleReviewsPage from '@/pages/performance/CycleReviewsPage';
+import AdminReviewDetailPage from '@/pages/performance/AdminReviewDetailPage';
+// Sprint 9 Tasks
+import TaskListPage from '@/pages/performance/tasks/TaskListPage';
+import CreateTaskPage from '@/pages/performance/tasks/CreateTaskPage';
+import MyGoalsPage from '@/pages/performance/goals/MyGoalsPage';
+import GoalDetailPage from '@/pages/performance/goals/GoalDetailPage';
+import TeamGoalsDashboard from '@/pages/performance/goals/TeamGoalsDashboard';
 
 // Documents
 import DocumentListPage from '@/pages/documents/DocumentListPage';
@@ -120,7 +128,17 @@ export function AppRouter() {
 
         {/* Performance */}
         <Route path={ROUTES.MY_PERFORMANCE} element={<ProtectedRoute><PerformanceDashboard /></ProtectedRoute>} />
+        {/* Performance - Sprint 9 Enhanced */}
         <Route path={ROUTES.PERFORMANCE_REVIEW} element={<ProtectedRoute requiredRole={['admin', 'hr_admin']}><PerformanceCycleAdmin /></ProtectedRoute>} />
+        <Route path={ROUTES.PERFORMANCE_CYCLE_REVIEWS} element={<ProtectedRoute requiredRole={['admin', 'hr_admin']}><CycleReviewsPage /></ProtectedRoute>} />
+        <Route path={ROUTES.PERFORMANCE_REVIEW_DETAIL} element={<ProtectedRoute requiredRole={['admin', 'hr_admin']}><AdminReviewDetailPage /></ProtectedRoute>} />
+
+        <Route path={ROUTES.PERFORMANCE_TASKS} element={<ProtectedRoute requiredRole={['admin', 'manager']}><TaskListPage /></ProtectedRoute>} />
+        <Route path={ROUTES.PERFORMANCE_TASK_CREATE} element={<ProtectedRoute requiredRole={['admin', 'manager']}><CreateTaskPage /></ProtectedRoute>} />
+        <Route path={ROUTES.MY_GOALS} element={<ProtectedRoute><MyGoalsPage /></ProtectedRoute>} />
+        <Route path="/performance/goals/:goalId" element={<ProtectedRoute><GoalDetailPage /></ProtectedRoute>} />
+        <Route path={ROUTES.TEAM_GOALS} element={<ProtectedRoute requiredRole={['admin', 'manager']}><TeamGoalsDashboard /></ProtectedRoute>} />
+
 
         {/* Documents */}
         <Route path={ROUTES.DOCUMENTS} element={<ProtectedRoute><DocumentListPage /></ProtectedRoute>} />

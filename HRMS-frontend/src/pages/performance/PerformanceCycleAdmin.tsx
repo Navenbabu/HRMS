@@ -97,16 +97,24 @@ const PerformanceCycleAdmin: React.FC = () => {
                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(cycle.status)}`}>
                                             {cycle.status}
                                         </span>
-                                        <select
-                                            value={cycle.status}
-                                            onChange={(e) => handleStatusChange(cycle._id, e.target.value)}
-                                            className="block w-36 pl-3 pr-10 py-2 text-sm border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 rounded-md"
-                                        >
-                                            <option value="DRAFT">Draft</option>
-                                            <option value="ACTIVE">Active</option>
-                                            <option value="COMPLETED">Completed</option>
-                                            <option value="ARCHIVED">Archived</option>
-                                        </select>
+                                        <div className="flex items-center space-x-2">
+                                            <a
+                                                href={`/performance/cycles/${cycle._id}/reviews`}
+                                                className="inline-flex items-center px-3 py-1.5 border border-indigo-600 text-xs font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50"
+                                            >
+                                                View Reviews
+                                            </a>
+                                            <select
+                                                value={cycle.status}
+                                                onChange={(e) => handleStatusChange(cycle._id, e.target.value)}
+                                                className="block w-36 pl-3 pr-10 py-2 text-sm border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 rounded-md"
+                                            >
+                                                <option value="DRAFT">Draft</option>
+                                                <option value="ACTIVE">Active</option>
+                                                <option value="COMPLETED">Completed</option>
+                                                <option value="ARCHIVED">Archived</option>
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
                             </li>

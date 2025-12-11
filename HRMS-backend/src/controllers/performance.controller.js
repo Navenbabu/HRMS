@@ -64,6 +64,20 @@ export const updateCycleStatus = async (req, res) => {
   }
 };
 
+export const getAllCycleReviews = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const reviews = await PerformanceReview.find({ cycle: id })
+      .populate('employee', 'firstName lastName email designation department')
+      .populate('reviewer', 'firstName lastName email')
+      .populate('cycle', 'title status');
+
+    res.status(200).json({ success: true, data: reviews });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // --- Goals (Employee/Manager) ---
 
 export const addGoal = async (req, res) => {
@@ -252,6 +266,24 @@ export const submitManagerReview = async (req, res) => {
     review.finalizedAt = new Date();
 
     await review.save();
+    res.status(200).json({ success: true, data: review });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getReviewById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const review = await PerformanceReview.findById(id)
+      .populate('employee', 'firstName lastName email designation department')
+      .populate('reviewer', 'firstName lastName email')
+      .populate('cycle', 'title status');
+
+    if (!review) {
+      return res.status(404).json({ success: false, message: 'Review not found' });
+    }
+
     res.status(200).json({ success: true, data: review });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

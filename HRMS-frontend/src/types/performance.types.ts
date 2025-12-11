@@ -24,6 +24,63 @@ export interface Goal {
   updatedAt: string;
 }
 
+// --- Performance Tasks (Sprint 9 Enhancement) ---
+
+export interface PerformanceTask {
+  _id: string;
+  title: string;
+  description?: string;
+  owner: string | any; // User ID or populated User
+  assignees: string[] | any[];
+  startDate: string;
+  dueDate: string;
+  weight: number;
+  visibility: 'PUBLIC' | 'PRIVATE';
+  scoringMode: 'MANUAL' | 'AUTO' | 'HYBRID';
+  status: 'DRAFT' | 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GoalHistory {
+  action: string;
+  changedBy: string;
+  details: string;
+  timestamp: string;
+}
+
+export interface GoalComment {
+  user: string | any;
+  text: string;
+  createdAt: string;
+}
+
+export interface PerformanceGoal {
+  _id: string;
+  taskId: string | PerformanceTask;
+  employee: string | any;
+  progress: number;
+  status: 'PENDING' | 'IN_PROGRESS' | 'SUBMITTED' | 'REVIEWED';
+  selfRating?: number;
+  managerRating?: number;
+  finalRating?: number;
+  comments: GoalComment[];
+  history: GoalHistory[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTaskData {
+  title: string;
+  description?: string;
+  startDate: string;
+  dueDate: string;
+  weight?: number;
+  visibility: 'PUBLIC' | 'PRIVATE';
+  scoringMode: 'MANUAL' | 'AUTO' | 'HYBRID';
+  assignees?: string[];
+}
+
 export interface PerformanceReview {
   _id: string;
   employee: any; // Populated User

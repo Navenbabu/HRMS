@@ -13,6 +13,7 @@ router.post('/cycles', authorize('admin', 'hr_admin'), performanceController.cre
 router.get('/cycles', performanceController.getCycles);
 router.get('/cycles/active', performanceController.getActiveCycle);
 router.put('/cycles/:id/status', authorize('admin', 'hr_admin'), performanceController.updateCycleStatus);
+router.get('/cycles/:id/reviews', authorize('admin', 'hr_admin'), performanceController.getAllCycleReviews);
 
 // --- Goals ---
 router.post('/goals', performanceController.addGoal);
@@ -23,6 +24,7 @@ router.delete('/goals/:id', performanceController.deleteGoal);
 // --- Reviews ---
 router.post('/reviews', authorize('admin', 'hr_admin', 'manager'), performanceController.createReview);
 router.get('/reviews/me', performanceController.getMyReview);
+router.get('/reviews/:id', authorize('admin', 'hr_admin'), performanceController.getReviewById);
 router.put('/reviews/:id/self-assessment', performanceController.updateSelfAssessment);
 
 // Manager specific

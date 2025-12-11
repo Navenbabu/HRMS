@@ -44,8 +44,17 @@ export const ROUTES = {
 
   // Performance
   PERFORMANCE_REVIEW: '/performance/review',
+  PERFORMANCE_CYCLE_REVIEWS: '/performance/cycles/:cycleId/reviews',
+  PERFORMANCE_REVIEW_DETAIL: '/performance/reviews/:reviewId',
   MY_PERFORMANCE: '/performance/my-performance',
   PERFORMANCE_APPROVAL: '/performance/approvals',
+
+  // Performance Tasks (Sprint 9)
+  PERFORMANCE_TASKS: '/performance/tasks',
+  PERFORMANCE_TASK_CREATE: '/performance/tasks/new',
+  PERFORMANCE_TASK_DETAIL: '/performance/tasks/:taskId',
+  MY_GOALS: '/performance/goals',
+  TEAM_GOALS: '/performance/team-goals',
 
   // Documents
   DOCUMENTS: '/documents',
