@@ -25,7 +25,7 @@ const notificationSchema = new mongoose.Schema(
     },
     entityType: {
       type: String,
-      enum: ['CLAIM', 'LEAVE', 'ATTENDANCE', 'PAYROLL', 'NONE'],
+      enum: ['CLAIM', 'LEAVE', 'ATTENDANCE', 'PAYROLL', 'PERFORMANCE_GOAL', 'NONE'],
       default: 'NONE'
     },
     entityId: {

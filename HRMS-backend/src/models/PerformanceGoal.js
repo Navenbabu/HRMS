@@ -19,7 +19,7 @@ const performanceGoalSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['PENDING', 'IN_PROGRESS', 'SUBMITTED', 'REVIEWED'],
+        enum: ['PENDING', 'IN_PROGRESS', 'SUBMITTED', 'UNDER_REVIEW', 'REVIEWED', 'REWORK'],
         default: 'PENDING'
     },
     selfRating: {
@@ -36,6 +36,36 @@ const performanceGoalSchema = new mongoose.Schema({
         type: Number,
         min: 1,
         max: 5
+    },
+    reportingManager: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
+    assignedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
+    submittedAt: {
+        type: Date
+    },
+    reviewedAt: {
+        type: Date
+    },
+    evidence: [{
+        fileName: String,
+        filePath: String,
+        uploadedAt: { type: Date, default: Date.now },
+        uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
+    }],
+    adminRemarks: {
+        type: String,
+        trim: true
+    },
+    adminOverride: {
+        overriddenBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        overriddenAt: Date,
+        previousRating: Number,
+        reason: String
     },
     comments: [{
         user: {

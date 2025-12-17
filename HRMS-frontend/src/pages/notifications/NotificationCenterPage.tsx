@@ -78,6 +78,9 @@ export default function NotificationCenterPage() {
           // Employee: Navigate to their leave page
           navigate(ROUTES.MY_LEAVE);
         }
+      } else if (notification.entityType === 'PERFORMANCE_GOAL' && notification.entityId) {
+        // Navigate to specific goal detail page
+        navigate(`/performance/goals/${notification.entityId}`);
       } else if (notification.entityType === 'PAYROLL') {
         navigate(ROUTES.MY_PAYSLIPS);
       }

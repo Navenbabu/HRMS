@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { performanceTaskService } from '@/services/performanceTask.service';
 import { PerformanceGoal } from '@/types/performance.types';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -10,16 +11,19 @@ import { useNavigate } from 'react-router-dom';
 
 export default function TeamGoalsDashboard() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const taskId = searchParams.get('taskId');
+
     const [goals, setGoals] = useState<PerformanceGoal[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         loadTeamGoals();
-    }, []);
+    }, [taskId]);
 
     const loadTeamGoals = async () => {
         try {
-            const res = await performanceTaskService.getTeamGoals();
+            const res = await performanceTaskService.getTeamGoals(taskId || undefined);
             if (res.success) {
                 setGoals(res.data);
             }

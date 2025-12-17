@@ -30,14 +30,25 @@ export interface PerformanceTask {
   _id: string;
   title: string;
   description?: string;
-  owner: string | any; // User ID or populated User
+  owner: string | any;
   assignees: string[] | any[];
+  assigneesData?: Array<{
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  }>;
   startDate: string;
   dueDate: string;
   weight: number;
   visibility: 'PUBLIC' | 'PRIVATE';
   scoringMode: 'MANUAL' | 'AUTO' | 'HYBRID';
-  status: 'DRAFT' | 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
+  taskType?: 'GOAL' | 'KPI' | 'PROJECT' | 'BEHAVIORAL';
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  department?: string;
+  evidenceRequired?: boolean;
+  allowSelfRating?: boolean;
+  status: 'DRAFT' | 'ACTIVE' | 'COMPLETED' | 'ARCHIVED' | 'CLOSED';
   createdAt: string;
   updatedAt: string;
 }
@@ -60,7 +71,7 @@ export interface PerformanceGoal {
   taskId: string | PerformanceTask;
   employee: string | any;
   progress: number;
-  status: 'PENDING' | 'IN_PROGRESS' | 'SUBMITTED' | 'REVIEWED';
+  status: 'PENDING' | 'IN_PROGRESS' | 'SUBMITTED' | 'UNDER_REVIEW' | 'REVIEWED' | 'REWORK';
   selfRating?: number;
   managerRating?: number;
   finalRating?: number;
@@ -78,6 +89,11 @@ export interface CreateTaskData {
   weight?: number;
   visibility: 'PUBLIC' | 'PRIVATE';
   scoringMode: 'MANUAL' | 'AUTO' | 'HYBRID';
+  taskType?: 'GOAL' | 'KPI' | 'PROJECT' | 'BEHAVIORAL';
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  department?: string;
+  evidenceRequired?: boolean;
+  allowSelfRating?: boolean;
   assignees?: string[];
 }
 

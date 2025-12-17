@@ -28,6 +28,11 @@ export const performanceTaskService = {
         return response.data;
     },
 
+    deleteTask: async (id: string) => {
+        const response = await api.delete<{ success: boolean; message: string }>(`/performance-tasks/tasks/${id}`);
+        return response.data;
+    },
+
     // Goals (Employee)
     getMyGoals: async () => {
         const response = await api.get<{ success: boolean; data: PerformanceGoal[] }>('/performance-tasks/goals');
@@ -50,8 +55,11 @@ export const performanceTaskService = {
     },
 
     // Goals (Manager)
-    getTeamGoals: async () => {
-        const response = await api.get<{ success: boolean; data: PerformanceGoal[] }>('/performance-tasks/goals/team');
+    getTeamGoals: async (taskId?: string) => {
+        const url = taskId
+            ? `/performance-tasks/goals/team?taskId=${taskId}`
+            : '/performance-tasks/goals/team';
+        const response = await api.get<{ success: boolean; data: PerformanceGoal[] }>(url);
         return response.data;
     },
 

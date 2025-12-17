@@ -1,6 +1,6 @@
 export type NotificationType = 'CLAIM' | 'LEAVE' | 'ATTENDANCE' | 'PAYROLL' | 'SYSTEM';
 
-export type NotificationEntityType = 'CLAIM' | 'LEAVE' | 'ATTENDANCE' | 'PAYROLL' | 'NONE';
+export type NotificationEntityType = 'CLAIM' | 'LEAVE' | 'ATTENDANCE' | 'PAYROLL' | 'PERFORMANCE_GOAL' | 'NONE';
 
 export type NotificationStatusFilter = 'unread' | 'all';
 

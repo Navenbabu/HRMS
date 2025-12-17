@@ -34,6 +34,11 @@ export default function CreateTaskPage() {
         weight: 0,
         visibility: 'PRIVATE',
         scoringMode: 'MANUAL',
+        taskType: 'GOAL',
+        priority: 'MEDIUM',
+        department: undefined,
+        evidenceRequired: false,
+        allowSelfRating: true,
         assignees: []
     });
 
@@ -142,6 +147,35 @@ export default function CreateTaskPage() {
                             </div>
                         </div>
 
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Task Type</label>
+                                <select
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    value={formData.taskType}
+                                    onChange={e => setFormData({ ...formData, taskType: e.target.value as any })}
+                                >
+                                    <option value="GOAL">Goal</option>
+                                    <option value="KPI">KPI</option>
+                                    <option value="PROJECT">Project</option>
+                                    <option value="BEHAVIORAL">Behavioral</option>
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Priority</label>
+                                <select
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    value={formData.priority}
+                                    onChange={e => setFormData({ ...formData, priority: e.target.value as any })}
+                                >
+                                    <option value="LOW">Low</option>
+                                    <option value="MEDIUM">Medium</option>
+                                    <option value="HIGH">High</option>
+                                    <option value="CRITICAL">Critical</option>
+                                </select>
+                            </div>
+                        </div>
+
                         <div className="grid grid-cols-3 gap-4">
                             <div className="space-y-2">
                                 <label className="text-sm font-medium">Weight (%)</label>
@@ -177,6 +211,27 @@ export default function CreateTaskPage() {
                                     <option value="HYBRID">Hybrid</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div className="flex items-center gap-6">
+                            <label className="flex items-center space-x-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.evidenceRequired}
+                                    onChange={e => setFormData({ ...formData, evidenceRequired: e.target.checked })}
+                                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                />
+                                <span className="text-sm font-medium">Evidence Required</span>
+                            </label>
+                            <label className="flex items-center space-x-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.allowSelfRating}
+                                    onChange={e => setFormData({ ...formData, allowSelfRating: e.target.checked })}
+                                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                                />
+                                <span className="text-sm font-medium">Allow Self-Rating</span>
+                            </label>
                         </div>
 
                         <div className="space-y-2">

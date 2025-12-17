@@ -43,9 +43,31 @@ const performanceTaskSchema = new mongoose.Schema({
         type: String,
         trim: true
     },
+    taskType: {
+        type: String,
+        enum: ['GOAL', 'KPI', 'PROJECT', 'BEHAVIORAL'],
+        default: 'GOAL'
+    },
+    priority: {
+        type: String,
+        enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+        default: 'MEDIUM'
+    },
+    department: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Department'
+    },
+    evidenceRequired: {
+        type: Boolean,
+        default: false
+    },
+    allowSelfRating: {
+        type: Boolean,
+        default: true
+    },
     status: {
         type: String,
-        enum: ['DRAFT', 'ACTIVE', 'COMPLETED', 'ARCHIVED'],
+        enum: ['DRAFT', 'ACTIVE', 'COMPLETED', 'ARCHIVED', 'CLOSED'],
         default: 'ACTIVE'
     }
 }, {

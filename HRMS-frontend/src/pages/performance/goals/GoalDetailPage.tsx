@@ -130,12 +130,13 @@ export default function GoalDetailPage() {
                                     max="100"
                                     value={progress}
                                     onChange={(e) => setProgress(parseInt(e.target.value))}
-                                    disabled={!isOwner || goal.status === 'SUBMITTED' || goal.status === 'REVIEWED'} // Lock if submitted/reviewed
+                                    disabled={!isOwner || ['SUBMITTED', 'UNDER_REVIEW', 'REVIEWED'].includes(goal.status)}
                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                                 />
                             </div>
 
-                            {isOwner && goal.status !== 'SUBMITTED' && goal.status !== 'REVIEWED' && (
+                            {/* Employee can update when status allows */}
+                            {isOwner && !['SUBMITTED', 'UNDER_REVIEW', 'REVIEWED'].includes(goal.status) && (
                                 <div className="space-y-4 pt-4 border-t">
                                     <textarea
                                         className="w-full p-2 border rounded-md text-sm"
@@ -148,9 +149,9 @@ export default function GoalDetailPage() {
                                         <Button onClick={handleProgressUpdate} disabled={loading} size="sm">
                                             Update Progress
                                         </Button>
-                                        <Button variant="secondary" onClick={handleSubmit} disabled={loading || progress < 100} size="sm">
-                                            <CheckCircle className="w-4 h-4 mr-2" />
-                                            Submit Goal
+                                        <Button onClick={handleSubmit} disabled={loading} variant="default" size="sm">
+                                            <Send className="h-4 w-4 mr-2" />
+                                            Submit for Review
                                         </Button>
                                     </div>
                                 </div>
