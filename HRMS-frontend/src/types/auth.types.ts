@@ -1,4 +1,5 @@
-export type UserRole = 'admin' | 'hr_admin' | 'manager' | 'employee';
+
+export type UserRole = 'super_admin' | 'admin' | 'hr_admin' | 'manager' | 'employee';
 
 export interface Permission {
   id: string;
@@ -16,9 +17,9 @@ export interface Role {
 }
 
 export interface User {
-  _id?: string; // MongoDB document ID
+  _id?: string;
   id: string;
-  employeeId?: string | any; // Can be populated object
+  employeeId?: string | any;
   username: string;
   email: string;
   role: UserRole;

@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, LoginCredentials, UserRole } from '@/types/auth.types';
 import { LocalStorage } from '@/lib/localStorage';
@@ -28,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(savedUser);
       setIsAuthenticated(true);
     }
+
     setIsLoading(false);
   }, []);
 
@@ -38,8 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const userToSave: User = {
         ...apiUser,
-        fullName: apiUser.employee?.firstName ? `${apiUser.employee.firstName} ${apiUser.employee.lastName}` : apiUser.username,
-        isActive: true,
+        id: apiUser._id || apiUser.id,
+        fullName: apiUser.employee?.firstName
+          ? `${apiUser.employee.firstName} ${apiUser.employee.lastName}`
+          : apiUser.username,
+        isActive: apiUser.isActive ?? true,
       };
 
       LocalStorage.setAuthToken(token);
@@ -50,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return {
         success: true,
-        mustChangePassword: apiUser.mustChangePassword || false
+        mustChangePassword: apiUser.mustChangePassword || false,
       };
     } catch (error: any) {
       console.error('Login error:', error);
@@ -78,12 +83,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const hasPermission = (permission: string): boolean => {
     if (!user) return false;
-    if (user.role === 'admin') return true;
+
+    // Super Admin and Admin have all frontend permissions.
+    if (user.role === 'super_admin' || user.role === 'admin') return true;
+
+    // Explicit user permissions take priority when present.
+    if (user.permissions?.includes(permission)) return true;
 
     const rolePermissions: Record<string, string[]> = {
-      hr_admin: ['employees.*', 'attendance.*', 'leave.*', 'payroll.*', 'performance.*', 'documents.*', 'grievances.*', 'reports.*'],
-      manager: ['employees.read', 'attendance.team', 'leave.approve', 'performance.review', 'documents.view', 'reports.team'],
-      employee: ['profile.*', 'attendance.self', 'leave.apply', 'payslip.view', 'documents.self', 'grievance.submit'],
+      hr_admin: [
+        'employees.*',
+        'attendance.*',
+        'leave.*',
+        'payroll.*',
+        'performance.*',
+        'documents.*',
+        'grievances.*',
+        'reports.*',
+      ],
+      manager: [
+        'employees.read',
+        'attendance.team',
+        'leave.approve',
+        'performance.review',
+        'documents.view',
+        'reports.team',
+      ],
+      employee: [
+        'profile.*',
+        'attendance.self',
+        'leave.apply',
+        'payslip.view',
+        'documents.self',
+        'grievance.submit',
+      ],
     };
 
     const userPermissions = rolePermissions[user.role] || [];
@@ -91,8 +124,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return userPermissions.some(p => {
       if (p.endsWith('.*')) {
         const module = p.replace('.*', '');
-        return permission.startsWith(module);
+        return permission.startsWith(`${module}.`);
       }
+
       return p === permission;
     });
   };
@@ -116,7 +150,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, login, logout, hasPermission, hasRole, updateUser }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated,
+        login,
+        logout,
+        hasPermission,
+        hasRole,
+        updateUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -124,8 +168,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
+
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
+
   return context;
 }
